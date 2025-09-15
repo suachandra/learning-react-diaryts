@@ -1,21 +1,48 @@
+import { useEffect, useState } from "react";
 import "./MainView.css";
 
-function MainView() {
+interface MainViewProps {
+  setView: (view: "main" | "history") => void;
+}
+
+function MainView({ setView }: MainViewProps) {
+  const [questions, setQuestions] = useState<{ [key:string]: string }[]>([]);
+  const now = new Date();
+  const date = now.getDate();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  const today = `${year}년 ${month}월 ${date}일`;
+
+  useEffect(() => {
+    fetch("/questions.json")
+      .then((response) => response.json())
+      .then((data) => {
+        setQuestions(data);
+      });
+    // 데이터 fetching
+    // state로 데이터 저장
+  }, []);
+
+  if (questions.length === 0) {
+    return <div>Loading...</div>;
+  }
+  
   return (
     <>
       <div className="header">
-        <div>(오늘 날짜)</div>
+        <div>{today}</div>
         <div>
           <button
             className="history-btn"
             onClick={() => {
               // HistoryView 화면으로 전환
+              setView("main");
             }}>
             기록 보기
           </button>
         </div>
       </div>
-      <div className="question">(질문)</div>
+      <div className="question">{questions[date]}</div>
       <div className="content">
         <textarea
           onChange={() => {
