@@ -5,28 +5,32 @@ interface MainViewProps {
   setView: (view: "main" | "history") => void;
 }
 
+const diaryData = JSON.parse(window.localStorage.getItem("diary") || "{}");
+
 function MainView({ setView }: MainViewProps) {
-  const [questions, setQuestions] = useState<{ [key:string]: string }[]>([]);
   const now = new Date();
   const date = now.getDate();
   const month = now.getMonth() + 1;
   const year = now.getFullYear();
   const today = `${year}년 ${month}월 ${date}일`;
 
+  const [questions, setQuestions] = useState<{ [key:string]: string }[]>([]);
+  const [input, setInput] = useState(diaryData[today] || "");
+
   useEffect(() => {
+    // 데이터 fetching
+    // state로 데이터 저장
     fetch("/questions.json")
       .then((response) => response.json())
       .then((data) => {
         setQuestions(data);
       });
-    // 데이터 fetching
-    // state로 데이터 저장
   }, []);
 
   if (questions.length === 0) {
     return <div>Loading...</div>;
   }
-  
+
   return (
     <>
       <div className="header">
@@ -45,9 +49,12 @@ function MainView({ setView }: MainViewProps) {
       <div className="question">{questions[date]}</div>
       <div className="content">
         <textarea
-          onChange={() => {
-            console.log("onChange");
-          }}
+          value={input}
+            onChange={(e) => {
+              const value = e.target.value;
+              setInput(value);
+              window.localStorage.setItem("diary", JSON.stringify({ [today]: value }));
+            }}
         />
       </div>
     </>
